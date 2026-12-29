@@ -1,0 +1,4 @@
+interface:
+  display_name: "AutoCAD 自动制图与出图"
+  short_description: "按尺寸制图，批量生成 DWG、DXF、PDF 并校核图幅、比例与标注"
+  default_prompt: "使用 $autocad-plot 按项目制图标准生成 DWG、DXF、PDF 和校核记录。"

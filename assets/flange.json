@@ -1,0 +1,38 @@
+{
+  "jobs": [
+    {
+      "id": "M-001",
+      "title": "连接法兰盘",
+      "profile": "mechanical",
+      "paper": "A3",
+      "orientation": "landscape",
+      "scale": "1:1",
+      "material": "45 钢",
+      "revision": "A",
+      "standards": [
+        "GB/T 14665-2012", "GB/T 14689-2008", "GB/T 14690-1993", "GB/T 14691-1993",
+        "GB/T 10609.1-2008", "GB/T 4457.4-2002", "GB/T 4457.5-2013",
+        "GB/T 4458.1-2002", "GB/T 4458.4-2003", "GB/T 4458.6-2002"
+      ],
+      "rules": {
+        "units": 4, "papers": ["A3"], "scales": ["1:1"],
+        "fields": ["title","material","revision"], "styles": ["monochrome.ctb"],
+        "dim_height_min": 3.5, "line_ratio": 2, "min_dimensions": 5,
+        "no_literal_dims": true, "no_external": true
+      },
+      "required_layers": {
+        "M-OBJECT": {"weight":50,"plot":1}, "M-AXIS": {"weight":25,"style":"AP_CENTER"},
+        "M-DIM": {"weight":25,"plot":1}, "M-HATCH": {"weight":25,"plot":1}
+      },
+      "flange": {
+        "outer_d": 160, "bore_d": 60, "pitch_d": 120,
+        "hole_d": 14, "count": 6, "thickness": 20
+      },
+      "notes": [
+        "六个安装孔沿分度圆周均匀分布。",
+        "去除毛刺，锐边倒钝。",
+        "本图为制图示例，不作加工依据。"
+      ]
+    }
+  ]
+}
