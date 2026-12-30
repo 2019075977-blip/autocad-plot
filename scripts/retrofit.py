@@ -47,7 +47,7 @@ def revise(original,changed,spec):
 
 def validate(path,before,spec):
     doc=read(path)
-    oracle(path)
+    oracle(path,spec)
     ensure(geometry(doc)==before,"非目标几何发生变化")
     m=doc.modelspace()
     dims=[e for e in m.query("DIMENSION") if close(number(e),160)]

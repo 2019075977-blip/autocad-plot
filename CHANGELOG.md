@@ -1,5 +1,25 @@
 # 更新日志 / Changelog
 
+## v2.1.0　2026-12-30
+
+### 中文
+
+- 新增嵌套 DWG 外参的重定位与摘要复查。P-100 项目用 5 张 DWG 验证 4 个外参，缺件时拦截。
+- 对 166 个尺寸分别核对原生关联记录、几何见证和设计意图，拦截 68 个错引或错位负例。C01 副本孔径从 Ø14 调整到 Ø16，标注在重开后保留新读数。
+- 新增 A2 标题栏和宿主版本核对、真人审批练习及 LP-21 四孔板实测。
+- 原表独立实测从 80 分提高至 86 分。62 项单元测试全部通过，联合验收 13 项通过、1 项待 SOLIDWORKS 实机。当前保留 9 分原生 SW、2 分项目批准模板、2 分真人审批操作及 1 分 AutoCAD 2025 实机的缺口。
+- 独立安装请选择对应的 skill.zip。联合包包含两套源码、复评表、验收脚本和脱敏样图。公开样本省略带工作站信息的 DWG、IGES。旧目录存在时先备份并核对个人修改。
+
+### English
+
+- Relocate and check a five-DWG project with four attached references. The missing-reference case was rejected.
+- Verify persistent links, geometric witnesses and explicit design intent across 166 dimensions. Rejected 68 negative samples. A linked diameter changed from 14 to 16 mm and persisted after DWG reopen.
+- Added an A2 frame checker, host probes, a human approval exercise and the LP-21 plate sample.
+- GPT-6-Luna independently awarded 86/100, up from 80. All 62 unit tests passed. The joint run passed 13 checks and skipped one native SOLIDWORKS test. Outstanding evidence covers native SOLIDWORKS operation (9 points), project template approval (2), human approval and rejection (2), and AutoCAD 2025 host operation (1).
+- Use the individual skill ZIP for one installation. The joint ZIP includes both source trees, the scorecard, tests and sanitized samples. Original DWG and IGES containing workstation metadata stay local. Back up custom changes before updating.
+
+[中文教程](https://github.com/2019075977-blip/autocad-plot/blob/v2.1.0/docs/tutorial.md) · [English tutorial](https://github.com/2019075977-blip/autocad-plot/blob/v2.1.0/docs/tutorial.en.md) · [逐项复查](https://github.com/2019075977-blip/autocad-plot/blob/v2.1.0/docs/review.zh.md) · [Independent results](https://github.com/2019075977-blip/autocad-plot/blob/v2.1.0/docs/validation.en.md)
+
 ## v2.0.0　2026-12-30
 
 ### 中文

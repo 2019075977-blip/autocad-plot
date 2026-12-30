@@ -4,7 +4,7 @@ L1 is a built-in workflow for the specified subset. L2 points to an adaptation t
 
 | ID | Domain | API or command | Route | File | Verification | Priority |
 |---|---|---|---|---|---|---|
-| A01 | Read-only drawing inventory | OPEN / DocumentCollection.Open / Database.ReadDwgFile | L1 | cad.py | Check units, spaces, layer counts and the unchanged input hash | P0 |
+| A01 | Read-only drawing inventory | OPEN / DocumentCollection.Open / Database.ReadDwgFile | L1 | host_probe.py, cad.py | Check units, spaces, layer counts and the unchanged input hash | P0 |
 | A02 | DWG and DXF versions | SAVEAS / DXFOUT / Database.SaveAs | L1 | cad.py | Compare ACADVER and reopen DWG. 2013 and 2018 tested | P0 |
 | A03 | Batches and identifiers | accoreconsole /i /s、-PLOT | L1 | cad.py | Check every row, output names, failed-item isolation and exit status | P0 |
 | A04 | Layers and entity appearance | LAYER / LayerTableRecord / LayerTable | L1 | draft.py, dxf_ops.py | Read ACI, weight, plot flag and inherited properties | P0 |
@@ -29,15 +29,15 @@ L1 is a built-in workflow for the specified subset. L2 points to an adaptation t
 | A23 | Selection and UCS | ssget / Editor.GetSelection / UCS / TRANS | L2 | audit.lsp, AcadExtension.cs | Match handles and WCS coordinates | P0 |
 | A24 | Blocks and attributes | BLOCK / INSERT / ATTDEF / ATTRIB | L1 | dxf_ops.py | Verify insertion point, block name and tags | P0 |
 | A25 | Dynamic blocks | BEDIT / DynamicBlockReferencePropertyCollection | L2/L3 | AcadExtension.cs, api_runner.py | Read properties and verify evaluated geometry in the host | P1 |
-| A26 | External references | XREF / AttachXref / ResolveXrefs / BindXrefs | L1/L3 | checks.py, api_runner.py, AcadExtension.cs | Check paths, nesting and loaded state before binding | P0 |
+| A26 | External references | XREF / AttachXref / ResolveXrefs / BindXrefs | L1/L3 | xref_project.py, checks.py, api_runner.py, AcadExtension.cs | Check paths, nesting and loaded state before binding | P0 |
 | A27 | Raster images and underlays | IMAGEATTACH / PDFATTACH / XCLIP / PDFIMPORT | L3 | api_runner.py, native_circle.scr | Check page, transform and clip | P1 |
-| A28 | Length, aligned, radial and diametric dimensions | DIMLINEAR / DIMALIGNED / DIMRADIUS / DIMDIAMETER | L1 | cad.py, verify_dxf.py | Compare definition points, displayed values and real features | P0 |
+| A28 | Length, aligned, radial and diametric dimensions | DIMLINEAR / DIMALIGNED / DIMRADIUS / DIMDIAMETER | L1 | dim_association.py, cad.py, verify_dxf.py | Compare definition points, displayed values and real features | P0 |
 | A29 | Angular, arc, ordinate and chained dimensions | DIMANGULAR / DIMARC / DIMORDINATE / DIMCONTINUE / DIMBASELINE | L3 | api_runner.py, ez_circle.py | Check units, baseline and closure. Extend the verifier first | P1 |
 | A30 | Linear tolerances and fits | DIMTOL / DIMTP / DIMTM / DIMPOST | L1/L3 | gb_plate.py, fit.py, retrofit.py | Check live measurement and controlled fit suffix | P0 |
 | A31 | Geometric tolerances and datums | TOLERANCE / FeatureControlFrame / DXF 1 | L1 | gb_plate.py | Check the feature control frame and datum connection | P0 |
 | A32 | Surface texture, thread and weld symbols | INSERT / ARC / DIMPOST / MLEADER | L1/L3 | gb_plate.py, api_runner.py | Inspect surface, thread arcs, weld leg and leader placement | P0 |
 | A33 | Hatches and gradients | HATCH / HATCHEDIT / Hatch.EvaluateHatch / GRADIENT | L1/L3 | gb_plate.py, dxf_ops.py | Check closed boundaries, pattern and area | P0 |
-| A34 | Orthographic and sectional views | 投影对正 / SECTIONPLANE / VIEWBASE / VIEWSECTION | L1/L3 | gb_plate.py, api_runner.py | Verify first angle, alignment and net cut area | P0 |
+| A34 | Orthographic and sectional views | 投影对正 / SECTIONPLANE / VIEWBASE / VIEWSECTION | L1/L3 | frame_audit.py, gb_plate.py, api_runner.py | Verify first angle, alignment and net cut area | P0 |
 | A35 | Layouts and viewports | LAYOUT / MVIEW / Viewport.CustomScale / Locked | L1 | dxf_ops.py, cad.py | Check paper size, scale and viewport lock | P0 |
 | A36 | Printing and publication | PLOT / -PLOT / PUBLISH / CTB / STB | L1 | engine.py, checks.py | Read PDF page count, size, margins and ink | P0 |
 | A37 | BOM, tables and linked data | DATAEXTRACTION / TABLE / DATALINK / Table.SetTextString | L1/L3 | cad_bom.py, bom_excel.py, dxf_ops.py | Compare IDs, quantities, available metadata and saved spreadsheet | P1 |

@@ -1,6 +1,10 @@
 # AutoCAD 自动制图与校核
 
-[中文](README.md) · [English](README.en.md) · [v2.0.0](CHANGELOG.md) · [ZIP](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.0.0/autocad-skill.zip) · [完整双技能包 / Both skills](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.0.0/CAD-SW-Skills-v2.0.0.zip)
+[中文](README.md) · [English](README.en.md) · [v2.1.0](CHANGELOG.md) · [ZIP](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.1.0/autocad-skill.zip) · [完整双技能包 / Both skills](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.1.0/CAD-SW-Skills-v2.1.0.zip)
+
+**v2.1.0 实测 86/100**，上版 80 分。GPT‑6‑Luna 按原表独立复测，7 条否决项均未触发。[逐项复核](docs/review.zh.md) · [独立实测](docs/evidence/luna-independent-21.md) · [Excel 复评分表](docs/scorecard.xlsx)
+
+[嵌套外参](references/xref-project.md) · [尺寸关联](references/association.md) · [图框与宿主](references/recheck.md) · [新题图纸](examples/LP-21-01.pdf)
 
 四孔板命令会生成 4 个原生圆和 8 个原生尺寸。C06 的 8 个尺寸、3 个圆、2 段螺纹弧、4 个填充和 1 个公差框均已回读。 AutoCAD 2019 简体中文版 Core Console 已实测，2025 的 .NET 8 引用编译通过，宿主加载待验。
 
@@ -57,7 +61,7 @@ Agent 生成的扩展代码先建立备份和工作副本，由本人审阅批�
 
 ## 如何复核这一版
 
-两套技能的 36 项单元测试均通过。48 份样图共核对 166 个直接尺寸。六类非标模板共出 43 张配套图，另有两份展开文件。[逐项复测记录](docs/final-review.json)
+两套技能的 62 项单元测试均通过。48 份样图共核对 166 个直接尺寸。六类非标模板共出 43 张配套图，另有两份展开文件。[逐项复测记录](docs/final-review.json)
 
 [100 分复查表](docs/rubric.zh.md) · [14 道带数字判据的题](docs/acceptance.zh.md) · [联合验证记录](docs/verification.json) · [English rubric and tests](docs/validation.en.md)
 

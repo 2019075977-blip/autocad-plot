@@ -162,20 +162,27 @@ def produce(job,base,args,exe,out,record):
         cad=check_cad(root,version,drawing,job,warnings)
         from verify_dxf import read,check,shape_signature,layout_dimensions
         from collections import Counter
-        def reopen(path):
+        from dim_association import audit_document
+        record["association_checks"]=dict(info.get("association_checks",{})) if info else {}
+        def reopen(path,stage):
             doc=read(path)
+            audit=audit_document(doc)
+            record["association_checks"][stage]=audit
+            require(audit["status"]!="FAIL","尺寸关联检查失败，查看 association_checks")
+            if audit["status"]=="REVIEW":
+                warnings.append(stage+" 部分尺寸关联或图元需人工复核，请查 association_checks")
             check(doc,{"units":cad["units"]})
             dimensions=layout_dimensions(doc)
             if info:
                 require(dimensions==info["verified_layout_dimensions"],"导出后各布局的直接标注值与源图不一致")
             return Counter(repr(shape_signature(e)) for e in doc.modelspace()),dimensions
-        first=reopen(root/"result.dxf")
+        first=reopen(root/"result.dxf","dxf")
         # Independent process reopens the saved DWG, not the active database.
         checkdir=root/"readback"
         checkdir.mkdir()
         proof=engine.copy_input(root/"result.dwg",checkdir)
         engine.run(exe,proof,engine.save(version,False),args.language,args.timeout,out/"logs"/(ident+".reopen.log"))
-        second=reopen(checkdir/"result.dxf")
+        second=reopen(checkdir/"result.dxf","dwg")
         require(first==second,"DWG 重开后模型几何、标注或图层与 DXF 不一致")
         require(source_digest==digest(source),"源文件摘要有变化，停止交付")
         record["dwg_reopened"]=True

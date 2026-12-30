@@ -225,7 +225,12 @@ def check(doc,expected=None):
 
 
 def verify(path,spec=None):
-    return check(read(path),spec)
+    from dim_association import audit_document
+    doc=read(path)
+    result=check(doc,spec)
+    result["associations"]=audit_document(doc)
+    ensure(result["associations"]["status"]!="FAIL","尺寸关联失败，请运行 dim_association.py 核对")
+    return result
 
 
 if __name__=="__main__":

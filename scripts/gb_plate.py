@@ -165,9 +165,11 @@ def generate():
     return doc
 
 
-def oracle(path):
+def oracle(path,revision=None):
     doc=read(path)
     result=check(doc,BASE)
+    from frame_audit import c06
+    result["frame"]=c06(doc,revision)
     m=doc.modelspace()
     def edge(a,b,layer):
         def near(p,q):

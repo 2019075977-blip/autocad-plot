@@ -4,7 +4,7 @@ P0 必须、P1 重要、P2 长尾。L1 为现成流程，L2 是可审阅模板�
 
 | ID | 功能域 | 代表命令 / API | 实现层 | 脚本或模板入口 | 怎么验收 | 优先级 | 证据和边界 |
 |---|---|---|---|---|---|---|---|
-| A01 | 文件打开与只读盘点 | OPEN / DocumentCollection.Open / Database.ReadDwgFile | L1 | cad.py inspect → engine.inspect | DWG、DXF 重开，INSUNITS、空间和图层数对照，原件 SHA-256 不变 | P0 | 实测 |
+| A01 | 文件打开与只读盘点 | OPEN / DocumentCollection.Open / Database.ReadDwgFile | L1 | host_probe.py、cad.py inspect → engine.inspect | DWG、DXF 重开，INSUNITS、空间和图层数对照，原件 SHA-256 不变 | P0 | 2019 实机两次识别，2025 缺宿主 |
 | A02 | 另存与版本互转 | SAVEAS / DXFOUT / Database.SaveAs | L1 | cad.py run → engine.save | 2007/2010/2013/2018 文件头与 $ACADVER 一致，DWG 二次回读 | P0 | 2013 / 2018 实测 |
 | A03 | 批量与多图号 | accoreconsole /i /s、-PLOT | L1 | cad.py batch 或 run | n 个任务应有 n 条记录，错项退出非零，输出不重名 | P0 | 实测 |
 | A04 | 图层与特性 | LAYER / LayerTableRecord / LayerTable | L1 | draft.py layer_specs、dxf_ops.py make | 核对层名、ACI、组码 370、290 和 BYLAYER | P0 | 实测 |
@@ -29,15 +29,15 @@ P0 必须、P1 重要、P2 长尾。L1 为现成流程，L2 是可审阅模板�
 | A23 | 选择集、过滤、坐标系 | ssget / Editor.GetSelection / UCS / TRANS | L2 | audit.lsp、AcadExtension.cs | 命中句柄集合、WCS 还原误差、非选中对象不变 | P0 | 模板 |
 | A24 | 普通块与属性 | BLOCK / INSERT / ATTDEF / ATTRIB | L1 | dxf_ops.py put、inventory | 块名、插入点、属性标签与数量回读 | P0 | 实测 |
 | A25 | 动态块与可见性 | BEDIT / DynamicBlockReferencePropertyCollection | L2/L3 | AcadExtension.cs CADSKILLINSPECT、api_runner.py | 读实际属性、允许值、匿名块与生效几何，改写需另审 | P1 | 读取模板编译 |
-| A26 | 外部参照管理 | XREF / AttachXref / ResolveXrefs / BindXrefs | L1/L3 | checks.py scan、api_runner.py + AcadExtension.cs | 清点路径、加载状态、嵌套和绑定前后对象差异 | P0 | 盘点流程，绑定待审 |
+| A26 | 外部参照管理 | XREF / AttachXref / ResolveXrefs / BindXrefs | L1/L3 | xref_project.py、checks.py scan、api_runner.py + AcadExtension.cs | 清点路径、加载状态、嵌套和绑定前后对象差异 | P0 | 五图四参照项目重定位实测，绑定另审 |
 | A27 | 图像、底图与裁切 | IMAGEATTACH / PDFATTACH / XCLIP / PDFIMPORT | L3 | api_runner.py + native_circle.scr 扩展 | 页码、参照路径、插入点、旋转比例与裁切范围 | P1 | 待实现任务代码 |
-| A28 | 长度、对齐、半径、直径 | DIMLINEAR / DIMALIGNED / DIMRADIUS / DIMDIAMETER | L1 | cad.py run、verify_dxf.py number | 原生 DIMENSION、定义点、实测、展示和基准轮廓对照 | P0 | 实测 |
+| A28 | 长度、对齐、半径、直径 | DIMLINEAR / DIMALIGNED / DIMRADIUS / DIMDIAMETER | L1 | dim_association.py、cad.py run、verify_dxf.py number | 原生 DIMENSION、定义点、实测、展示和基准轮廓对照 | P0 | 实测声明范围，歧义转 REVIEW |
 | A29 | 角度、弧长、坐标及尺寸链 | DIMANGULAR / DIMARC / DIMORDINATE / DIMCONTINUE / DIMBASELINE | L3 | api_runner.py + ez_circle.py 扩展 | 角度单位、弧长 Rθ、坐标基准与闭合差，需扩充验证器 | P1 | 受验收器限制 |
 | A30 | 线性公差与配合 | DIMTOL / DIMTP / DIMTM / DIMPOST | L1/L3 | gb_plate.py FIT、fit.py、retrofit.py | H7 后缀和 Ø32 真值，极限偏差另核标准表 | P0 | H7 和双向公差实测 |
 | A31 | 几何公差与基准 | TOLERANCE / FeatureControlFrame / DXF 1 | L1 | gb_plate.py generate、oracle | 原生框 1 个，圆柱公差区 Ø0.05、A 基准、指向 | P0 | 实测 |
 | A32 | 粗糙度、螺纹、焊接符号 | INSERT / ARC / DIMPOST / MLEADER | L1/L3 | gb_plate.py、api_runner.py | Ra 3.2 属性与指向、螺纹两圆弧、焊缝尺寸按任务单 | P0 | 前两类实测 |
 | A33 | 填充、剖面及渐变 | HATCH / HATCHEDIT / Hatch.EvaluateHatch / GRADIENT | L1/L3 | gb_plate.py hatch、dxf_ops.py put | 闭合边界、图案方向、面积、岛孔，渐变另审 | P0 | ANSI31 实测 |
-| A34 | 三视图与剖切 | 投影对正 / SECTIONPLANE / VIEWBASE / VIEWSECTION | L1/L3 | gb_plate.py、api_runner.py | 第一角俯下左在右，A-A 过中心并扣孔，面积 2496 | P0 | 固定题实测 |
+| A34 | 三视图与剖切 | 投影对正 / SECTIONPLANE / VIEWBASE / VIEWSECTION | L1/L3 | frame_audit.py、gb_plate.py、api_runner.py | 第一角俯下左在右，A-A 过中心并扣孔，面积 2496 | P0 | A2 教学样板、18 条框线与 12 个字段 |
 | A35 | 布局与视口 | LAYOUT / MVIEW / Viewport.CustomScale / Locked | L1 | dxf_ops.py viewports、cad.py inspect | 纸幅、视口中心、高度比、组码 90 锁定标志 | P0 | 实测 |
 | A36 | 打印与页面设置 | PLOT / -PLOT / PUBLISH / CTB / STB | L1 | engine.py plan、checks.py pdf | PDF 页数、纸面、墨迹及内框边距，CTB/STB 匹配 | P0 | CTB 实测 |
 | A37 | 属性块 BOM、表格与链接 | DATAEXTRACTION / TABLE / DATALINK / Table.SetTextString | L1/L3 | cad_bom.py、bom_excel.py、dxf_ops.py | 同号冲突拦截、明细数量与模型一致，核 CSV 行数 | P1 | Excel 和属性块对账实测 |

@@ -1,6 +1,10 @@
 # AutoCAD drafting and drawing verification
 
-[中文](README.md) · [English](README.en.md) · [v2.0.0](CHANGELOG.md) · [ZIP](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.0.0/autocad-skill.zip) · [完整双技能包 / Both skills](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.0.0/CAD-SW-Skills-v2.0.0.zip)
+[中文](README.md) · [English](README.en.md) · [v2.1.0](CHANGELOG.md) · [ZIP](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.1.0/autocad-skill.zip) · [完整双技能包 / Both skills](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.1.0/CAD-SW-Skills-v2.1.0.zip)
+
+**Version 2.1.0 scored 86/100**, up from 80 on the same rubric. GPT-6-Luna independently tested the release. No veto condition was triggered. [Assessment](docs/validation.en.md) · [Independent JSON](docs/evidence/luna-independent-21.json) · [Scorecard](docs/scorecard.xlsx)
+
+[Nested Xrefs](references/xref-project.md) · [Dimension links](references/association.md) · [Frame and host](references/recheck.md) · [LP-21 drawing](examples/LP-21-01.pdf)
 
 Create editable drawings from dimensions, inspect existing CAD files and plot by layout or model window. The quick plate example produces four native circles and eight measured dimensions.
 
@@ -50,7 +54,7 @@ Approval is required before running any newly generated API code. The review dia
 
 ## Verify this release
 
-The final run passed 36 unit tests. Strict readback checked 166 dimensions across 48 bundled DXF files. Six equipment templates produced 43 drawing sheets and two flat-pattern files. [Detailed results](docs/final-review.json)
+The final run passed 62 unit tests. Strict readback checked 166 dimensions across 48 bundled DXF files. Six equipment templates produced 43 drawing sheets and two flat-pattern files. [Detailed results](docs/final-review.json)
 
 [Rubric and 14 measured tasks](docs/validation.en.md) · [Paired run evidence](docs/verification.json) · [Chinese scoring sheet](docs/rubric.zh.md)
 

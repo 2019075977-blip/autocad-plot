@@ -80,6 +80,10 @@ def run(exe, work, lines, language, timeout, log_path):
         result=subprocess.run(cmd,cwd=work.parent,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
                               timeout=timeout,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     except subprocess.TimeoutExpired as exc:
+        import json
+        status={"completed":False,"timeout":timeout,
+                "files":{p.name:p.stat().st_size for p in work.parent.iterdir() if p.is_file()}}
+        log_path.with_suffix(".state.json").write_text(json.dumps(status,ensure_ascii=False),encoding="utf8")
         raise ValueError(f"AutoCAD 运行超过 {timeout} 秒，已停止此任务") from exc
     raw=result.stdout
     log=raw.decode("utf-16le" if b"\0" in raw[:100] else encoding,"replace").replace("\r","")
@@ -101,14 +105,23 @@ def inspect(exe, source, dest, language, timeout, log, strict_dimensions=False):
     with tempfile.TemporaryDirectory(dir=dest,prefix="scan-") as tmp:
         src=copy_input(source,Path(tmp))
         original=None
+        audits={}
         if strict_dimensions:
             from verify_dxf import layout_dimensions,read
+            from dim_association import audit_document
             if src.suffix==".dxf":
-                original=layout_dimensions(read(src))
+                doc=read(src)
+                audits["source"]=audit_document(doc)
+                require(audits["source"]["status"]!="FAIL","原始 DXF 尺寸关联失效，先用 dim_association.py 复核")
+                original=layout_dimensions(doc)
         txt=run(exe,src,save("2018",False),language,timeout,log)
         data=scan(src.parent/"result.dxf")
         if strict_dimensions:
-            measured=layout_dimensions(read(src.parent/"result.dxf"))
+            doc=read(src.parent/"result.dxf")
+            audits["reopened"]=audit_document(doc)
+            require(audits["reopened"]["status"]!="FAIL","重开后存在错误尺寸关联")
+            data["association_checks"]=audits
+            measured=layout_dimensions(doc)
             require(original is None or original==measured,"重开前后各布局的直接标注值不一致")
             require(sum(len(v) for v in measured.values())==data["entities"].get("DIMENSION",0),
                     "布局标注数量与扫描结果不符")

@@ -139,3 +139,17 @@ $spec | ConvertTo-Json -Depth 18 | Set-Content '.\M-002.json' -Encoding UTF8
 ```
 
 检查 `inspect.json` 的 `verified_layout_dimensions`。原始 DXF 的展示文字和定义点会在宿主重生成前核对一次，转换后再查一次。核对包括孔数、直径符号、螺纹前后缀、主尺寸和等值双向公差。多段文字、上下偏差不等或极限尺寸需专门复核。嵌套图块与客户专用标注应单独核验。
+
+
+## 2.1 版新增复核
+
+- 在 [嵌套外参教程](../references/xref-project.md) 中，用 project.json 确认工作副本的路径、插入点、比例、原件和备份摘要。
+- 对有多条候选轮廓的图，先查 [尺寸关联](../references/association.md)。若显示 REVIEW，按归档图号和设计意图核对句柄与定义点。普通几何见证不代表修改几何后会自动更新。
+- 用 [图框与宿主复查](../references/recheck.md) 复现 C06。启动中心可以直接选择 DXF 尺寸关联、外参清单和真人审批练习。演练需要本人核对，关闭窗口或超时表示未授权。
+
+~~~powershell
+& $py -B scripts/dim_association.py examples/LP-21-01.dxf --intent examples/LP-21-intent.json -o lp-audit.json
+& $py -B scripts/frame_audit.py examples/C06.dxf assets/c06-frame.json C06-160
+~~~
+
+第一项应有 8 个尺寸，1 个原生关联、3 个几何见证、4 个设计意图见证。第二项应有 18 条框线和 12 个标题字段。
