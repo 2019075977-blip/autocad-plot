@@ -1,0 +1,6 @@
+{
+  "purpose":"新建一张只有一个半径 20 毫米圆的 DXF，用于验证 API 扩展审批。",
+  "impact":"不打开源图，只在独立输出目录写入 circle.dxf。代码将拥有当前账户的文件权限。",
+  "engine":"python","code":"ez_circle.py","inputs":[],
+  "expect":{"circle.dxf":{"units":4,"counts":{"CIRCLE":1},"dimensions":[],"circles":[[80,60,20]],"allow_polygons":false}}
+}

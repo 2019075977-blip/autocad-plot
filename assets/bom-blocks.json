@@ -1,0 +1,130 @@
+{
+  "blocks": {
+    "ITEM": {
+      "entities": [
+        [
+          "FINE",
+          "line",
+          [
+            0,
+            0
+          ],
+          [
+            36,
+            0
+          ]
+        ]
+      ],
+      "attributes": [
+        [
+          "PART_NO",
+          0,
+          0
+        ],
+        [
+          "NAME",
+          0,
+          -5
+        ],
+        [
+          "QTY",
+          0,
+          -10
+        ],
+        [
+          "MATERIAL",
+          0,
+          -15
+        ],
+        [
+          "REV",
+          0,
+          -20
+        ],
+        [
+          "UNIT",
+          0,
+          -25
+        ],
+        [
+          "SOURCE",
+          0,
+          -30
+        ],
+        [
+          "SPEC",
+          0,
+          -35
+        ]
+      ]
+    }
+  },
+  "entities": [
+    [
+      "item0",
+      "NOTE",
+      "insert",
+      "ITEM",
+      [
+        20,
+        75
+      ],
+      {
+        "PART_NO": "P-101",
+        "NAME": "安装板",
+        "QTY": "1",
+        "REV": "A",
+        "MATERIAL": "待定",
+        "SPEC": "180x100x12",
+        "UNIT": "件",
+        "SOURCE": "待定"
+      }
+    ],
+    [
+      "item1",
+      "NOTE",
+      "insert",
+      "ITEM",
+      [
+        95,
+        75
+      ],
+      {
+        "PART_NO": "P-102",
+        "NAME": "定位销",
+        "QTY": "2",
+        "REV": "A",
+        "MATERIAL": "待定",
+        "SPEC": "D12x40",
+        "UNIT": "件",
+        "SOURCE": "待定"
+      }
+    ],
+    [
+      "item2",
+      "NOTE",
+      "insert",
+      "ITEM",
+      [
+        170,
+        75
+      ],
+      {
+        "PART_NO": "P-102",
+        "NAME": "定位销",
+        "QTY": "4",
+        "REV": "A",
+        "MATERIAL": "待定",
+        "SPEC": "D12x40",
+        "UNIT": "件",
+        "SOURCE": "待定"
+      }
+    ]
+  ],
+  "expect": {
+    "counts": {
+      "INSERT": 3
+    },
+    "dimensions": []
+  }
+}

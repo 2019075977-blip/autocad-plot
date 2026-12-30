@@ -1,0 +1,5 @@
+{
+  "id":"P-009","material":"Q235B","thickness":2,"inside_radius":2,"k":0.4,
+  "outside_width":200,"leg":130,"length":300,"min_bend_ratio":1,
+  "heat":"不另热处理（示例）","finish":"去毛刺后喷粉（示例）"
+}

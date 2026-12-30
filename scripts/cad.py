@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import hashlib
 sys.dont_write_bytecode=True
 from checks import VERSIONS, check_cad, pdf, poppler
 from draft import Drawing, PROFILES, require, ratio, real, requested_holes
@@ -118,6 +119,14 @@ def produce(job,base,args,exe,out,record):
     target=out/ident
     warnings=record["warnings"]
     record["input"]=str(source)
+    def digest(path):
+        h=hashlib.sha256()
+        with path.open("rb") as fp:
+            for buf in iter(lambda: fp.read(1<<20),b""):
+                h.update(buf)
+        return h.hexdigest()
+    source_digest=digest(source)
+    record["input_sha256"]=source_digest
     record["profile"]=job.get("profile","mechanical" if drawing else "general")
     record["references"]=job.get("standards",[])
     record["rules"]=job.get("rules",{})
@@ -130,7 +139,8 @@ def produce(job,base,args,exe,out,record):
         warnings.append("未指定项目标准清单，需按用途确认适用标准")
     info=None
     if not drawing:
-        info=engine.inspect(exe,source,out,args.language,args.timeout,out/"logs"/(ident+".inspect.log"))
+        info=engine.inspect(exe,source,out,args.language,args.timeout,out/"logs"/(ident+".inspect.log"),
+                            strict_dimensions=True)
         record["source_layouts"]=[r["name"] for r in info["layouts"]]
         if info["external_files"]:
             warnings.append("临时副本可能无法解析相对路径，请逐项检查外部文件和最终 PDF")
@@ -150,6 +160,28 @@ def produce(job,base,args,exe,out,record):
         if re.search(r"(?i)未找到字体|替换字体|替换为|font substitution|substituting|not found|未解析|unresolved|无法找到|未找到外部参照",log):
             warnings.append("控制台提示资源缺失或替代，请检查日志中的字体、外部参照和打印样式")
         cad=check_cad(root,version,drawing,job,warnings)
+        from verify_dxf import read,check,shape_signature,layout_dimensions
+        from collections import Counter
+        def reopen(path):
+            doc=read(path)
+            check(doc,{"units":cad["units"]})
+            dimensions=layout_dimensions(doc)
+            if info:
+                require(dimensions==info["verified_layout_dimensions"],"导出后各布局的直接标注值与源图不一致")
+            return Counter(repr(shape_signature(e)) for e in doc.modelspace()),dimensions
+        first=reopen(root/"result.dxf")
+        # Independent process reopens the saved DWG, not the active database.
+        checkdir=root/"readback"
+        checkdir.mkdir()
+        proof=engine.copy_input(root/"result.dwg",checkdir)
+        engine.run(exe,proof,engine.save(version,False),args.language,args.timeout,out/"logs"/(ident+".reopen.log"))
+        second=reopen(checkdir/"result.dxf")
+        require(first==second,"DWG 重开后模型几何、标注或图层与 DXF 不一致")
+        require(source_digest==digest(source),"源文件摘要有变化，停止交付")
+        record["dwg_reopened"]=True
+        record["source_unchanged"]=True
+        record["readback_model_entities"]=sum(second[0].values())
+        record["verified_layout_dimensions"]=second[1]
         record["cad"]=cad
         if info:
             require(info["entities"]==cad["entities"],"转换前后实体数量或类型改变，请检查对象兼容性")
@@ -197,6 +229,8 @@ def summary(out,items):
         if rec.get("references"):
             lines+=["- 项目列明的参考标准为 "+"、".join(rec["references"])+"。"]
         if rec.get("files"):
+            if rec.get("dwg_reopened"):
+                lines+=["- 已在独立进程重开 DWG，对照 DXF 的模型实体、尺寸与图层，并复核源文件摘要。"]
             if rec.get("rules"):
                 labels={"units":"图形单位","papers":"图幅","scales":"打印比例","fields":"任务必填项",
                         "styles":"打印样式","dim_height_min":"标注字高","line_ratio":"粗细线宽比",
@@ -224,8 +258,10 @@ def main():
     parser.add_argument("--language",choices=["zh-CN","en-US"],default="zh-CN")
     parser.add_argument("--timeout",type=int,default=180,help="每个控制台进程限时秒数")
     parser.add_argument("--model-fit",action="store_true",help="batch 仅作模型全图适配预览")
+    parser.add_argument("--strict-dimensions",action="store_true",help="inspect 核对模型和各布局的直接尺寸与展示文字")
     parser.add_argument("--paper",choices=list(engine.PAPERS),help="仅用于 batch --model-fit")
     args=parser.parse_args()
+    require(not args.strict_dimensions or args.action=="inspect","严格盘点参数仅用于 inspect")
     require(args.timeout>0 and (not args.model_fit or args.action=="batch") and
             (not args.paper or args.model_fit), "超时或批处理选项有误")
     path=args.input.resolve()
@@ -233,7 +269,8 @@ def main():
     if args.action=="inspect":
         require(path.is_file() and path.suffix.lower() in (".dwg",".dxf"),"inspect 需要 DWG 或 DXF")
         out=new_dir(args.out.resolve())
-        data=engine.inspect(engine.autocad(),path,out,args.language,args.timeout,out/"inspect.log")
+        data=engine.inspect(engine.autocad(),path,out,args.language,args.timeout,out/"inspect.log",
+                            strict_dimensions=args.strict_dimensions)
         write_json(out/"inspect.json",data)
         print(out/"inspect.json")
         return 0

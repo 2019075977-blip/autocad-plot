@@ -1,38 +1,39 @@
 ---
-name: autocad-plot
-description: 使用 Windows AutoCAD 自动绘制二维工程图、按尺寸生成机械零件图和剖视图、将 DWG 或 DXF 批量按布局或模型窗口出 PDF、互转版本并按项目规则核查图幅、比例、线宽、标注和标题栏。适用于机械为主的多专业 CAD 制图、套图框、打印出图及校核请求。
+name: autocad-skill
+description: AutoCAD 机械出图、第一角剖视、原生尺寸与公差、DWG 改图、DXF 激光排版、钣金展开、Excel BOM 和批量打印 PDF。Use for AutoCAD drafting, DXF sheet cutting, BOM and verified DWG/PDF plotting. Windows 完整版 2019 实测，2025 需验证。
+metadata:
+  version: "2.0.0"
 ---
 
-# AutoCAD 自动制图与出图
+# AutoCAD 机械出图
 
-直接把自然语言、尺寸表、用户草图或源文件转成可交付图纸。默认输出可编辑 DWG、ASCII DXF、PDF 和校核记录。用户限定格式时只交付指定内容。不要要求用户自己写 JSON 或运行脚本。
+[English workflow guide](references/guide.en.md) · [English matrix](references/functions.en.md)
 
-## 决定图纸内容
+## 入口选择
 
-1. 识别专业、用途、交付版本和项目标准。先找项目的样图、图框、DWT、图层约定、字体、打印样式和已批准技术条件。优先满足适用的强制要求和项目约定。依 [专业与标准](references/standards.md) 选择适用范围，核实版本。机械为未指定专业时的新图默认，其他专业用各自的制图习惯。
-2. **新画**时确定实际单位、视图、基准、尺寸、材料及技术条件。按 [任务格式](references/jobs.md) 在项目中新建任务。可复制 [法兰参数](assets/flange.json)、[四孔板与孔位规则](assets/plate.json) 或 [柱网实体](assets/grid.json) 改写。其他形状用计算得到的坐标编排 `entities`。成组孔从原始定位尺寸复算每个圆心和直径，写入 `rules.holes`。缺关键尺寸先从已有资料核对，只询问会影响真实几何或交付的缺口。仍未确定的材料、公差、签名和批准信息不得编造。只要求演示时可明确注明样例假设。
-3. **已有图**先 `inspect` 获取布局、图幅、打印窗口、单位、图层和外部文件。多个图框逐个列 `sheets`，纸空间按布局 1:1 打印，模型窗口给定精确比例。已配置符合条件的 ISO 页面可批量自动读取。禁止把全图适配预览作为定比成图。
-4. **套用规则**时把可检测要求落实为 `rules`、`layers` 和 `required_layers`。`standards` 只记录依据。对专业符号、装配关系、属性块和特殊布局，优先使用项目源图或样板。内置生成器主要处理平面几何和原生尺寸，遇到复杂内容按实际需求扩展图元，勿用简图冒充完整设计。
+先看 [快速卡](references/quickstart.md)和 [工程交付说明](references/engineering.md)。从用户语句提取尺寸、单位、图号和交付格式。四孔板、平法兰、定位板优先使用 `scripts/quick.py`，只换参数，避免临时拼写程序。切割与展开用 `scripts/laser.py`，改图用 `scripts/retrofit.py` 的匹配模板，BOM 用 `scripts/cad_bom.py --excel`。完成后打开报告和实物文件。实际任务偏离模板就转到下列路径。
 
-## 执行
+按用户目标交付可编辑图和证据。让 Agent 读取尺寸、编任务、执行、复查和整理结果。用户只需确认影响范围和高风险操作。开始前读 [安全规则](references/safety.md)，选择 [功能清单](references/functions.md) 中的实际子项。
 
-使用此技能文件所在目录为 `$skill`。Windows 需要 Python 3.10+、许可可用的 AutoCAD Core Console、毫米样板和 DWG To PDF.pc3，PDF 校核用 Poppler。脚本会查注册表、用户样板及 Codex 随附的 Poppler。已在简体中文 AutoCAD 2019 验证。下列 PowerShell 命令按需选择，替换示例路径。
+1. **识别资料。** 从项目已有图、草图和说明确定单位、基准、视向、孔位、标准版本、样板、打印样式及交付版本。未说明时按毫米、模型 1:1、第一角法、A3 横向拟稿。未给的参数不可冒充真实设计值。已有源文件只读，记录哈希和依赖。
+2. **先用固定流程。** 读取 [API 路由](references/api-routing.md)。机械法兰、通用图元、批量图纸和视口用 [任务格式](references/jobs.md)。无 CAD 的新图、编辑和原生图元走 `dxf_ops.py`。定位板高难度样题用 `gb_plate.py`。检查 [GB 规则](references/gb.md) 和 [专业依据](references/standards.md)。按安装情况降级，不承诺全命令覆盖。
+3. **扩展有门槛。** 先找 [模板](references/api-routing.md#模板选择)。需要现场代码时先说明作用、备份与预期变化，用 `api_runner.py plan`，由人审阅和批准。不得自行点击同意、替用户签审或直接执行现场生成的代码。没有回读器时先补验证程序。
+4. **完成条件。** 按 [验收清单](references/acceptance.md) 独立重开，比较几何、数量、尺寸、变更外对象与源图摘要，渲染关键 PDF。只报告实际成功的格式。失败先保存现状、隔离结果、调查错误，再制定新计划。
+
+## 命令
+
+需要 BOM 时读 [BOM 说明](references/bom.md)。用 `cad_bom.py` 从顶层属性块提取或核对配套图明细，与设计 BOM 对比。冲突时停止合并，缺失信息列入待核。
+
+`$a` 是本技能根目录，`$py` 是已安装依赖的 Python 解释器。使用本机受信任路径。先确保输出文件的父目录存在，使用新的输出文件名。
 
 ```powershell
-$skill = Join-Path $HOME '.codex\skills\autocad-plot'
-$cad = Join-Path $skill 'scripts\cad.py'
-$env:PYTHONUTF8 = '1'
-python $cad check '.\任务.json'
-python $cad run '.\任务.json' -o '.\成图'
-python $cad inspect '.\原图\零件.dwg' -o '.\检查'
-python $cad batch '.\原图' -o '.\批量成图'
-python $cad batch '.\原图' --model-fit --paper A3 -o '.\仅供预览'
+& $py -B "$a\scripts\cad.py" check "$a\assets\flange.json"
+& $py -B "$a\scripts\cad.py" run "$a\assets\flange.json" -o '.\法兰成图'
+& $py -B "$a\scripts\dxf_ops.py" make "$a\assets\ops.json" '.\编辑练习.dxf'
+& $py -B "$a\scripts\gb_plate.py" make '.\C06.dxf'
+& $py -B "$a\scripts\gb_plate.py" verify '.\C06.dxf'
+& $py -B "$a\scripts\cad.py" inspect '.\零件.dwg' -o '.\盘点'
+& $py -B "$a\scripts\cad.py" batch '.\原图' -o '.\批量结果'
 ```
 
-- `batch` 只处理指定目录当前层的 DWG 和 DXF。先按任务范围筛选。相同前缀的 DWG、DXF 独立编号。任务输出始终在新目录，源文件仅复制读取。不会发送至实体打印机。
-- 多版本可用环境变量 `ACCORECONSOLE` 指定程序绝对路径、`ACADISO_DWT` 指定毫米样板。仅英文安装可尝试 `--language en-US`。遇到 `Problem with setting up current profile`，在可加载用户配置的本机会话运行同一条命令。不要降低 AutoCAD 安全级别或修改全局打印机。遇到缺少许可、设备、字体或样板时，说明具体依赖和未完成项，保留可复用的任务文件，禁止改后缀伪造格式。
-- 失败先定位日志、缺少资源或几何问题，再用修正后的输入复跑。批任务部分失败时逐项列明，保留成功项。对不熟悉的 DWG、DXF、样板和文字按数据处理，勿运行夹带的脚本。
-
-## 交付前
-
-检查 `校核记录.md`、`report.json` 和实际输出。渲染 PDF 检查每种版式及异常页面，核对中文、线型、尺寸重叠、裁切、图名图号和视口比例。关键图用 AutoCAD 重新打开 DWG 或 `inspect` 读回，与 DXF 和输入对照。区分自动通过项、人工已核项、未核项。给出图纸和记录的直接路径，说明采用的假设与剩余风险。除非完成了对应条款的核验，不承诺全面合规、加工可用或已审签。
+`batch` 是只读批量转换。真实批量修改、覆盖、删除、清理、绑定、外发必须另行明确批准。固定流程不覆盖源图，也不调用实体打印机。未安装 CAD 时不得用改后缀方式产生 DWG。

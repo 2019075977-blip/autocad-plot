@@ -1,0 +1,8 @@
+{
+  "sheet":[1000,500],"thickness":2,"edge":12,"gap":6,"min_web":4,"min_hole_d":3,
+  "items":[
+    {"id":"L-01","width":200,"height":90,"qty":8,"holes":[[15,15,8],[185,15,8],[15,75,8],[185,75,8]]},
+    {"id":"L-02","width":140,"height":65,"qty":6,"holes":[[20,32.5,10],[120,32.5,10]]}
+  ],
+  "material":"Q235B（示例）","density_kg_m3":7850,"price_per_kg":5.5,"cut_price_per_m":2.8,"setup_cost":80
+}

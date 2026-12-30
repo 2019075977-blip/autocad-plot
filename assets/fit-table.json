@@ -1,0 +1,26 @@
+[
+  {
+    "above": 30,
+    "through": 50,
+    "pair": "H7/g6",
+    "um": [
+      0,
+      25,
+      -25,
+      -9
+    ],
+    "source": "ISO 286 / GB/T 1800.2-2020。教学摘录。https://uk.misumi-ec.com/en/techblog/technical-guide/principles-of-dimensional-tolerances-and-fit-selection/"
+  },
+  {
+    "above": 30,
+    "through": 50,
+    "pair": "H7/h6",
+    "um": [
+      0,
+      25,
+      -16,
+      0
+    ],
+    "source": "ISO 286 / GB/T 1800.2-2020。教学摘录。https://uk.misumi-ec.com/en/techblog/technical-guide/principles-of-dimensional-tolerances-and-fit-selection/"
+  }
+]

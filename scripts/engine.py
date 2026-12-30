@@ -84,6 +84,11 @@ def run(exe, work, lines, language, timeout, log_path):
     raw=result.stdout
     log=raw.decode("utf-16le" if b"\0" in raw[:100] else encoding,"replace").replace("\r","")
     log_path.write_text(log,encoding="utf-8")
+    # Freeze an inventory before temporary CAD files are released, even on failure.
+    import json
+    evidence={"returncode":result.returncode,"completed":"\nAP_COMPLETED\n" in log,
+              "files":{p.name:p.stat().st_size for p in work.parent.iterdir() if p.is_file()}}
+    log_path.with_suffix(".state.json").write_text(json.dumps(evidence,ensure_ascii=False),encoding="utf8")
     if "Problem with setting up current profile" in log:
         raise ValueError("AutoCAD 无法加载当前用户配置，请在允许访问 AutoCAD 用户配置的本机会话运行")
     faults=re.findall(r"(?im)^(?:AP_FAILED_\w+|;\s*(?:error|错误)\s*[:：].*|.*(?:未知命令|unknown command|fatal error|致命错误).*)$", log)
@@ -92,11 +97,22 @@ def run(exe, work, lines, language, timeout, log_path):
     return log
 
 
-def inspect(exe, source, dest, language, timeout, log):
+def inspect(exe, source, dest, language, timeout, log, strict_dimensions=False):
     with tempfile.TemporaryDirectory(dir=dest,prefix="scan-") as tmp:
         src=copy_input(source,Path(tmp))
+        original=None
+        if strict_dimensions:
+            from verify_dxf import layout_dimensions,read
+            if src.suffix==".dxf":
+                original=layout_dimensions(read(src))
         txt=run(exe,src,save("2018",False),language,timeout,log)
         data=scan(src.parent/"result.dxf")
+        if strict_dimensions:
+            measured=layout_dimensions(read(src.parent/"result.dxf"))
+            require(original is None or original==measured,"重开前后各布局的直接标注值不一致")
+            require(sum(len(v) for v in measured.values())==data["entities"].get("DIMENSION",0),
+                    "布局标注数量与扫描结果不符")
+            data["verified_layout_dimensions"]=measured
         data["style_mode"]="ctb" if "\nAP_PSTYLE=1\n" in txt else "stb"
         return data
 

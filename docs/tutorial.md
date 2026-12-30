@@ -1,3 +1,5 @@
+[English tutorial](tutorial.en.md) · [新版命令](../references/quickstart.md) · [BOM 与工程交付](../references/engineering.md)
+
 # AutoCAD 出图实操
 
 [回到首页](../README.md) · [任务字段与图元](../references/jobs.md) · [标准核对表](../references/standards.md)
@@ -6,18 +8,21 @@
 
 ## 第一次使用
 
+首次使用先按[首页的安装步骤](../README.md)配置 Python 3.12 和依赖。下文的 `$py` 默认指向仓库内已创建的 `.venv`。使用联合包或已有项目环境时，将它改为“检查环境”显示的解释器绝对路径。命令都从当前技能根目录运行，以下路径要求使用全新的输出目录。重名时以命令实际打印的目录为准，后续读取也要跟着切换。
+
 ```powershell
 $env:PYTHONUTF8 = '1'
+$py = (Resolve-Path '.\.venv\Scripts\python.exe').Path
 $cad = (Resolve-Path '.\scripts\cad.py').Path
-python --version
-python $cad --help
-python $cad check '.\assets\flange.json'
+& $py -B --version
+& $py -B $cad --help
+& $py -B $cad check '.\assets\flange.json'
 ```
 
 检查结果中应看到 `420 × 297` 的纸面范围、5 个尺寸标注，标注值为 14、20、60、120、160。此时没有启动 AutoCAD。真正出图用以下命令。
 
 ```powershell
-python $cad run '.\assets\flange.json' -o '.\out\flange'
+& $py -B $cad run '.\assets\flange.json' -o '.\out\flange-tutorial'
 ```
 
 打开新目录里的 `校核记录.md`，检查每个图号的状态。需要程序读取的结果在 `report.json`。打开 PDF，检查中文、剖切方向、尺寸引线和图框是否完整。纸质打印时选择“实际大小”或 100%。
@@ -40,8 +45,8 @@ $part.flange.count = 8
 $part.notes = @('八个安装孔均布。', '教学示例，材料与技术要求待定。')
 $part.material = '待定'
 $spec | ConvertTo-Json -Depth 18 | Set-Content '.\M-002.json' -Encoding UTF8
-python $cad check '.\M-002.json'
-python $cad run '.\M-002.json' -o '.\out\M-002'
+& $py -B $cad check '.\M-002.json'
+& $py -B $cad run '.\M-002.json' -o '.\out\M-002'
 ```
 
 核对成品应出现的五个尺寸读数为 12、16、50、112、150 mm。示例保留的必填字段规则只检查文本是否存在，不代表“待定”能用于制造。如果只改了孔径且新孔碰到外圆，`check` 应在制图前报错。
@@ -80,9 +85,9 @@ python $cad run '.\M-002.json' -o '.\out\M-002'
 ```
 
 ```powershell
-python $cad inspect '.\原图\拼图.dwg' -o '.\out\inspect'
-python $cad check '.\分窗.json'
-python $cad run '.\分窗.json' -o '.\out\分窗'
+& $py -B $cad inspect '.\原图\拼图.dwg' -o '.\out\inspect'
+& $py -B $cad check '.\分窗.json'
+& $py -B $cad run '.\分窗.json' -o '.\out\分窗'
 ```
 
 输出是一对 CAD 文件和两张按顺序编号的 PDF。坐标必须取自实际源图。指定图纸空间布局时可写 `{"layout":"明细","paper":"A4","orientation":"portrait"}`，布局按纸面 1:1 输出，模型比例由视口控制。不要把视口比例填入布局打印比例。
@@ -90,8 +95,8 @@ python $cad run '.\分窗.json' -o '.\out\分窗'
 ## 整个目录批量转换
 
 ```powershell
-python $cad batch '.\原图' -o '.\out\正式'
-python $cad batch '.\原图' --model-fit --paper A3 -o '.\out\仅预览'
+& $py -B $cad batch '.\原图' -o '.\out\正式'
+& $py -B $cad batch '.\原图' --model-fit --paper A3 -o '.\out\仅预览'
 ```
 
 第一条依赖准确的页面设置。第二条将模型全图适配到纸面，只能快速预览。遇到 DWG 与 DXF 同名时，输出目录按原扩展名区分。批次只要有一项失败就会返回非零退出码，其他已通过的图纸仍在。根据 `report.json` 修正失败项后单独重跑。
@@ -112,6 +117,25 @@ python $cad batch '.\原图' --model-fit --paper A3 -o '.\out\仅预览'
 | 找不到 `pdfinfo` 或 `pdftoppm` | 安装 Poppler 并将其程序目录加入 PATH，重新打开终端。确认两个命令都能运行 |
 | 打印失败、线宽不对 | 检查 `DWG To PDF.pc3`、ISO full bleed 介质和样式名。CTB 图与 STB 图需要相应样式 |
 | 中文显示异常 | 检查字体是否安装、模板文字样式和脚本编码。简体中文环境以外的安装可测试 `--language en-US` |
-| 想先测试，不想动原图 | `python -m unittest discover -s tests -v` 运行离线测试，无须 CAD、许可或联网 |
+| 想先测试，不想动原图 | `& $py -B -m unittest discover -s tests -v` 运行离线测试，无须 CAD、许可或联网 |
 
 参考 [Autodesk 命令行打印选项](https://help.autodesk.com/cloudhelp/2024/CHS/AutoCAD-Core/files/GUID-625E395D-143A-494F-A1EA-1BF119B927DC.htm) 和 [Codex 技能说明](https://developers.openai.com/codex/skills/)。
+
+## 无 CAD 练习与严格尺寸复查
+
+下列第一组命令使用 ezdxf，可直接生成三视图和全剖定位板，并从磁盘再审一次。验收值应有 3 个圆、2 个弧、8 个原生尺寸、4 个填充和 1 个形位公差框。把源文件名换成你的全新练习名，避免与上次输出同名。
+
+```powershell
+& $py -B scripts/gb_plate.py make review-plate.dxf
+& $py -B scripts/gb_plate.py verify review-plate.dxf
+& $py -B scripts/dxf_ops.py make assets/bom-blocks.json review-items.dxf
+& $py -B scripts/cad_bom.py review-items.dxf out/bom-tutorial --block ITEM --excel
+```
+
+清单应为 2 种 7 件。`--excel` 需要 Codex 电子表格运行环境，缺少时去掉该选项并核对 CSV 和 JSON。装有 AutoCAD 时可严格盘点模型空间与各布局的直接尺寸。
+
+```powershell
+& $py -B scripts/cad.py inspect review-plate.dxf --strict-dimensions -o out/dimensions-tutorial
+```
+
+检查 `inspect.json` 的 `verified_layout_dimensions`。原始 DXF 的展示文字和定义点会在宿主重生成前核对一次，转换后再查一次。核对包括孔数、直径符号、螺纹前后缀、主尺寸和等值双向公差。多段文字、上下偏差不等或极限尺寸需专门复核。嵌套图块与客户专用标注应单独核验。

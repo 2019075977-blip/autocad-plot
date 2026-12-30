@@ -306,8 +306,13 @@ class Drawing:
             self.counts[typ]+=1
             put(f'(ap-e \'((0 . "{typ}")(8 . {q(self.specs[role][0])}){data}))')
         def dimtext(val):
-            require(isinstance(val,str) and val.count("<>")==1 and not any(x in val for x in ("\\","%<","%%u")), "标注需保留单个 <> 测量值")
-            return ' "_T" '+q(val) if val!="<>" else ""
+            require(isinstance(val,str) and re.fullmatch(r"(?i)(?:[1-9]\d*[-×])?(?:%%c|R)?<>(?: (?:通孔|均布|[A-Za-z]\d{1,2}))?",val),
+                    "标注仅允许含 <> 的受控样式，禁止固定或替代尺寸值")
+            if val!="<>":
+                if kind=="diameter":
+                    val=val.replace("<>","%%c<>")
+                put(f'(setvar "DIMPOST" {q(val)})')
+            return ""
         if kind in ("dim","diameter","radius"):
             select("dim")
             if kind=="dim":
@@ -336,6 +341,7 @@ class Drawing:
                 put(f'(command "_.DIM{kind.upper()}" (list (entlast) {pt(pick)}){dimtext(val)} {pt(at)})')
             self.counts["DIMENSION"]+=1
             self.measures.append(d)
+            put('(setvar "DIMPOST" "")')
             return
         role,*a=a
         require(role in self.specs, f"未定义图层 {role}")
@@ -343,6 +349,15 @@ class Drawing:
             p,r=a
             require(math.dist(xy(p),xy(r))>0, "零长度线段")
             make("LINE",tag(10,p)+tag(11,r))
+        elif kind=="ellipse":
+            center,major,rminor,t0,t1=a
+            cx,cy=self.check(center)
+            ux,uy=xy(major)
+            length=math.hypot(ux,uy)
+            rate=real(rminor,True)
+            require(length>1e-6 and 0<rate<1.0 and 0<real(t1)-real(t0)<=math.tau+1e-7,"椭圆参数错误")
+            make("ELLIPSE",'(100 . "AcDbEntity")(100 . "AcDbEllipse")'+tag(10,center)+
+                 f'(11 {number(ux)} {number(uy)} 0.0)(210 0.0 0.0 1.0)(40 . {number(rate)})(41 . {number(t0)})(42 . {number(t1)})')
         elif kind in ("circle","arc"):
             require(len(a)==(2 if kind=="circle" else 4),"圆或圆弧参数数量有误")
             center=self.check(a[0])

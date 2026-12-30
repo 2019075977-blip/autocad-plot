@@ -31,6 +31,7 @@ def scan(path,circles=None):
     header, layers, layouts, dims, dependencies = {}, {}, [], [], []
     entities,counts=Counter(),Counter()
     overrides=0
+    missing_measurement=False
     section=typ=""
     for row in records(path):
         d=dict(row)
@@ -72,11 +73,24 @@ def scan(path,circles=None):
                 and float(d.get(230,1))==1):
                 circles.append((d[8],float(d[10]),float(d[20]),2*float(d[40])))
             if typ=="DIMENSION":
-                if 42 in d:
+                if 42 in d and float(d[42])!=-1:
                     dims.append(float(d[42]))
+                else:
+                    missing_measurement=True
                 if d.get(1,"") not in ("","<>") and "<>" not in d[1]:
                     overrides+=1
     require(typ=="EOF" and header and layouts, "DXF 不完整或缺少布局")
+    if missing_measurement:
+        # Group 42 is optional. AutoCAD may store -1 until the first regeneration.
+        import ezdxf
+        document=ezdxf.readfile(str(path))
+        dims=[]
+        for layout in document.layouts:
+            for e in layout.query("DIMENSION"):
+                try:
+                    dims.append(round(abs(float(e.get_measurement())),7))
+                except (TypeError,ValueError,AttributeError):
+                    raise ValueError(f"需单独核实的标注类型 {e.dimtype}，句柄 {e.dxf.handle}")
     def ext(key):
         pts=header.get(key,{})
         return [float(pts.get(i,0)) for i in (10,20)]

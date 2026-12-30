@@ -1,81 +1,66 @@
-# AutoCAD 自动制图与批量出图
+# AutoCAD 自动制图与校核
 
-输入一组尺寸，得到可编辑的 **DWG、DXF**、按指定比例打印的 **PDF** 和校核记录。也可以把一批已有图纸按布局或模型窗口分别出图。
+[中文](README.md) · [English](README.en.md) · [v2.0.0](CHANGELOG.md) · [ZIP](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.0.0/autocad-skill.zip) · [完整双技能包 / Both skills](https://github.com/2019075977-blip/autocad-plot/releases/download/v2.0.0/CAD-SW-Skills-v2.0.0.zip)
 
-这是一个可直接安装的 Codex 技能。你可以在对话里描述图纸，也可以用 Python 命令重复运行同一份任务。制图和打印在本机 AutoCAD 中完成。
+四孔板命令会生成 4 个原生圆和 8 个原生尺寸。C06 的 8 个尺寸、3 个圆、2 段螺纹弧、4 个填充和 1 个公差框均已回读。 AutoCAD 2019 简体中文版 Core Console 已实测，2025 的 .NET 8 引用编译通过，宿主加载待验。
 
-[安装和首次出图](#快速开始) · [完整教程](docs/tutorial.md) · [任务参数](references/jobs.md) · [标准与复核](references/standards.md) · [下载 ZIP](https://github.com/2019075977-blip/autocad-plot/archive/refs/heads/main.zip)
+![定位板三视图、螺纹与 A-A 全剖 / Datum plate views and section](docs/c06.png)
 
-![由法兰参数生成的 A3 图纸，含主视、剖视、尺寸和标题栏](docs/flange.png)
+## 可以做什么
 
-图中法兰外径 160 mm、中心孔 Ø60、厚 20 mm，6 个 Ø14 通孔均布于 Ø120 分度圆。使用[这份任务](assets/flange.json)即可复现。
-
-## 适合做什么
-
-| 你的任务 | 技能做的事 | 需要提供 |
+| 任务 | 调用入口 | 回读 |
 |---|---|---|
-| 画机械零件 | 生成轮廓、孔、中心线、剖面填充和原生尺寸标注 | 草图或明确的尺寸、基准、视图 |
-| 把一个型号改成系列件 | 复用 JSON，变更尺寸、图号和版本，按任务分别出图 | 各型号参数 |
-| 已有图批量转 PDF | 读取 DWG / DXF 的布局和打印设置，也能对模型空间分窗出图 | 源图、参照和打印样式 |
-| 转换 CAD 版本 | 另存 DWG 和 ASCII DXF，支持目标版本 2018、2013、2010、2007 | 目标版本 |
-| 出图前校核 | 检查图幅、纸张方向、比例、图层、线宽、孔位、尺寸实测值和空白页 | 项目的检查规则 |
-| 多专业配图 | 可配置建筑、结构、电气、给排水、暖通等图层和代号 | 对应专业的图例、样板和要求 |
+| 四孔板、平法兰、定位板 | `quick.py`、`gb_plate.py` | 真实尺寸、圆弧、剖面、公差框、孔位 |
+| 修改已有图 | `dxf_ops.py`、`retrofit.py` | 修剪、延伸、阵列、镜像及指定 C06 模板的变更条件 |
+| 批量打印、降版、多窗 | `cad.py inspect / batch / run` | DWG 独立进程复开，核对文件版本、比例与 PDF 纸面 |
+| 属性块清单 | `cad_bom.py --excel` | 同图号冲突、规格、数量、来源及待核字段 |
+| 展开与激光排版 | `laser.py unfold / nest` | U 形罩、矩形板、圆孔、孔边距、闭合和利用率 |
+| 配合初查 | `fit.py 32 H7/g6` | 内置 (30,50] mm 限定表，超范围拒绝 |
 
-内置法兰模板处理等厚、偶数均布通孔的平法兰。其他形状按实际几何生成。专业预设提供制图起点，不能自动完成专业设计、全条文审查或签审。
+[定位板 PDF](examples/C06.pdf) · [名义排版 DXF](examples/laser-CUT.dxf) · [Excel 明细示例](examples/CAD-BOM.xlsx)
 
-## 快速开始
+## 安装和首次出图
 
-### 1. 准备环境
-
-- 已验证的组合为 Windows、Python 3.12、简体中文 AutoCAD 2019 和 Poppler。脚本需要 Python 3.10 或更高版本。
-- 实际出图需要可正常运行的 `accoreconsole.exe`、公制样板 `acadiso.dwt`、`DWG To PDF.pc3` 和匹配的 CTB/STB。中文示例使用仿宋 `simfang.ttf`。
-- PDF 检查使用 `pdfinfo`、`pdftoppm`。脚本会查找系统 PATH 和 Codex 随附的 Poppler。只做输入检查时无须启动 CAD。
-
-### 2. 安装到 Codex
-
-在 PowerShell 中执行。命令将仓库放入用户级技能目录，保留已有同名目录。
+下载上面的 ZIP，在本地解压后将含 SKILL.md 的文件夹放入用户技能目录，名称为 `autocad-skill`。需要联合出图时，解压完整包并使用其中的启动中心。命令行安装可在新的目录执行下列 PowerShell 命令。使用已有客户端的 `.codex\skills` 目录时替换路径，避免同名重复安装。
 
 ```powershell
-$skills = Join-Path $HOME '.agents\skills'
-New-Item -ItemType Directory -Force -Path $skills | Out-Null
-$root = Join-Path $skills 'autocad-plot'
-git clone https://github.com/2019075977-blip/autocad-plot.git $root
+$folder = Join-Path $HOME '.agents\skills\autocad-skill'
+git clone https://github.com/2019075977-blip/autocad-plot.git $folder
+Set-Location $folder
+python -m venv .venv
+$py = (Resolve-Path '.\.venv\Scripts\python.exe').Path
+& $py -m pip install --only-binary=:all: -r requirements.txt
+& $py -B scripts/cad.py check assets/flange.json
 ```
 
-也可以[下载 ZIP](https://github.com/2019075977-blip/autocad-plot/archive/refs/heads/main.zip)，解压后将目录名改为 `autocad-plot`，确认 `autocad-plot\SKILL.md` 直接可见。若客户端使用 `$HOME\.codex\skills`，将上方 `$skills` 改为相应目录即可。只选一处安装。打开新会话后输入 `$autocad-plot`。
+如果使用 ZIP，进入解压后的技能根目录，从 `python -m venv .venv` 一行开始。后续命令使用同一个 PowerShell 窗口。重新打开窗口时用上面的 Resolve-Path 行恢复 `$py`。使用联合包时改用“检查环境”显示的解释器。
 
-### 3. 复制这段话试一次
+新开 Agent 会话，发一句话即可开始。
 
-> 使用 $autocad-plot 画一张连接法兰盘零件图。外径 160，内孔 60，厚度 20，6 个 Ø14 通孔均布在 Ø120 分度圆上，单位 mm。A3 横向，比例 1:1，包含主视图和 A-A 全剖。输出 DWG、DXF、PDF 和校核记录。未提供的技术条件留空。
+> 用 $autocad-skill 画一张 150×90×12 mm 四孔铝板，四孔 Ø10，孔中心到相邻边各 15 mm。A3 横向，给 DWG、DXF、PDF 和校核记录。
 
-想先看参数检查结果，也可以在上面的 PowerShell 窗口中继续运行。
+也可在安装目录直接运行。
 
 ```powershell
-$env:PYTHONUTF8 = '1'
-$cad = Join-Path $root 'scripts\cad.py'
-$job = Join-Path $root 'assets\flange.json'
-python $cad check $job
-python $cad run $job -o '.\法兰成图'
+& $py -B scripts/quick.py plate out/plate --id PL-150 --width 150 --height 90 --thickness 12 --hole 10 --edge 15 --material Aluminum
 ```
 
-首次运行应得到 `法兰成图\M-001\M-001.dwg`、同名 DXF 和 PDF。打开 `法兰成图\校核记录.md` 查看检查结果。再次运行会创建带编号的新目录。
+实际输出 DWG 和 PDF 需要本机 AutoCAD、毫米模板、PDF 打印配置、适用样式和 Poppler。纯 DXF 功能可用 ezdxf。 Excel 自动导出需要 Codex 随附的 Node 和电子表格组件。缺失时保留 CSV 和 JSON 并提示依赖。
 
-## 用现有图纸批量出图
+## 工程复核
 
-```powershell
-python $cad inspect '.\原图\装配图.dwg' -o '.\布局检查'
-python $cad batch '.\原图' -o '.\批量出图'
-```
+本次两技能联合验收 14 题，13 项通过，1 项因缺少 SOLIDWORKS 主程序跳过。5 道岗位题中，4 项完成规定评审范围，原生双软件链仍需实机验证。样例按中国机械制图习惯使用毫米与第一角法。客户模板、材料、公差、工艺、安全、签审及商业软件授权按项目确认。所有示例均供设计复核。
 
-`batch` 只读取指定目录第一层。自动模式优先处理已配置的 ISO 毫米布局，找不到合适布局时尝试已保存的定比模型窗口。没有明确比例时按[教程里的窗口示例](docs/tutorial.md#一张模型分两张出图)指定。`--model-fit` 仅适合查看全图，不能据此宣称成品有固定比例。
+Agent 生成的扩展代码先建立备份和工作副本，由本人审阅批准后执行。失败时先核对当前结果，禁止盲重放。
 
-## 再试两张图
+[中文教程](docs/tutorial.md) · [English tutorial](docs/tutorial.en.md) · [固定命令](references/quickstart.md) · [功能矩阵](references/functions.md) · [工程任务](references/engineering.md) · [BOM](references/bom.md) · [版本](references/versions.md) · [配套技能](https://github.com/2019075977-blip/solidworks-cad)
 
-| 四孔板，A3 横向 1:1 | 柱网，A4 竖向 1:100 |
-|---|---|
-| [![四孔安装板](docs/plate.png)](assets/plate.json) | [![结构柱网](docs/grid.png)](assets/grid.json) |
-| [查看四孔板参数](assets/plate.json) | [查看柱网参数](assets/grid.json) |
+## 如何复核这一版
 
-**能力边界**　示例图框和参数用于演示。原生标注在编辑几何后未必保持关联。正式发放前要复核投影、尺寸链、公差配合、项目专用标准、外部参照和签审。仓库不包含 AutoCAD、字体文件、商业模板或许可证。
+两套技能的 36 项单元测试均通过。48 份样图共核对 166 个直接尺寸。六类非标模板共出 43 张配套图，另有两份展开文件。[逐项复测记录](docs/final-review.json)
 
-如果需要三维 STEP、STL 和装配检查，可搭配 [SOLIDWORKS 机械建模技能](https://github.com/2019075977-blip/solidworks-cad)。
+[100 分复查表](docs/rubric.zh.md) · [14 道带数字判据的题](docs/acceptance.zh.md) · [联合验证记录](docs/verification.json) · [English rubric and tests](docs/validation.en.md)
+
+公开联合包保留脚本、示例 DXF、STEP、STL、PDF、Excel 和校核记录。为保护工作站信息，公开 DXF 已清除最后保存者，原始 DWG 和 IGES 样本仅保留在本地。公开包中用 `& $py -B tests/industry.py --exchange-only` 复测，缺 DWG 的项目会标为部分验证。在授权主机上运行 `& $py -B tests/run_acceptance.py fresh-test --autocad` 可重新生成工作文件并回读。
+
+[高难度定位板原始几何 DXF](examples/C06.dxf) · [Luna 四孔板任务](examples/LUNA-PLATE-001.json) · [四孔板 DXF](examples/LUNA-PLATE-001.dxf) · [PDF](examples/LUNA-PLATE-001.pdf)

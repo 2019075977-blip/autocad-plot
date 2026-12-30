@@ -1,0 +1,5 @@
+(setvar "TILEMODE" 1)
+(setvar "INSUNITS" 4)
+(command "_.UCS" "_World")
+(command "_.CIRCLE" '(80.0 60.0 0.0) 20.0)
+(command "_.DXFOUT" (strcat (getenv "CAD_OUT") "/circle.dxf") "_Version" "_2018" "16")

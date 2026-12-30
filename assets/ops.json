@@ -1,0 +1,27 @@
+{
+  "layers":{"PIN":{"color":3,"lineweight":35,"linetype":"Continuous"}},
+  "blocks":{"B_ID":{"entities":[["FINE","line",[-4,0],[4,0]],["FINE","line",[0,-4],[0,4]]],"attributes":[["NO",6,0]]}},
+  "entities":[
+    ["edge","OUT","line",[0,0],[140,0]],
+    ["side","OUT","line",[0,0],[0,40]],
+    ["hole","PIN","circle",[90,40],6],
+    ["arc","OUT","arc",[20,20],5,20,110],
+    ["tag","NOTE","insert","B_ID",[60,40],{"NO":"P-01"}],
+    ["dim1","DIM","linear",[0,0],[120,0],[60,-14],0],
+    ["dim2","DIM","linear",[0,0],[0,80],[-14,40],90]
+  ],
+  "edit":[
+    ["edge","trim","end",[[120,-1],[120,1]]],
+    ["side","extend","end",[[-1,80],[1,80]]],
+    ["edge","offset",80],
+    ["side","mirror",60],
+    ["hole","polar",4,[60,40]],
+    ["arc","mirror",60]
+  ],
+  "viewports":[{"layout":"A3-1-2","at":[210,148.5],"size":[350,230],"target":[60,40],"denominator":2}],
+  "expect":{
+    "layers":{"PIN":35},"counts":{"LINE":4,"CIRCLE":4,"ARC":2,"INSERT":1,"DIMENSION":2},
+    "dimensions":[120,80],"circles":[[90,40,6],[60,70,6],[30,40,6],[60,10,6]],
+    "arcs":[[20,20,5,20,110],[100,20,5,70,160]],"allow_polygons":false
+  }
+}
