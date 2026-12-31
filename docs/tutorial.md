@@ -153,3 +153,8 @@ $spec | ConvertTo-Json -Depth 18 | Set-Content '.\M-002.json' -Encoding UTF8
 ~~~
 
 第一项应有 8 个尺寸，1 个原生关联、3 个几何见证、4 个设计意图见证。第二项应有 18 条框线和 12 个标题字段。
+
+
+## v2.1.1
+
+用 [复核表](scorecard.xlsx) 对照[本次实测](review.zh.md)。G06 的认可范围仅为 C06-160 教学图框。复核 G13 时先查看[历史试验记录](evidence/operator-trial.json)。主动重测请用联合包的“真人审批练习”，第一轮本人点拒绝，第二轮审阅后自行决定。关闭窗口与超时均不算明确批准。

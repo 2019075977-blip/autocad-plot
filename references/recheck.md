@@ -22,3 +22,13 @@ C06 以 A2 横向、模型 1:1、毫米为基准。矩形边框和标题栏共�
 ## English
 
 Run the commands above from the skill root. Each probe checks the host version before and after DWG readback. A missing installation returns a skip. The C06 training profile checks 18 segments and 12 title cells in a flat, millimetre DXF. For a controlled project, map the approved drawing to a separate profile and provide --fields and --authorization. Reference matching covers the supplied profile digest, scope and drawing list. Signature review and issue remain with the project owner. Block attributes and custom sheets require their own mappings.
+
+## C06-160 教学项目认可记录
+
+项目委托人已认可 C06 定位板这一张 A2 横图的 1:1 模板。核对模板、图号与摘要时使用这份限定记录。即使引用匹配，图纸仍需材料、技术和签发复核。请勿将此记录用于其他项目或 B 版。
+
+~~~powershell
+& $py -B scripts/frame_audit.py review-plate.dxf assets/c06-frame.json C06-160 --authorization assets/c06-authority.json
+~~~
+
+The project owner accepted this A2 sheet template for the C06-160 teaching exercise only. The checked reference is limited to this profile, drawing number and scale. Manufacturing release remains on hold.

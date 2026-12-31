@@ -2,7 +2,7 @@
 name: autocad-skill
 description: AutoCAD 机械出图、第一角剖视、原生尺寸与公差、DWG 改图、DXF 激光排版、钣金展开、Excel BOM 和批量打印 PDF。Use for AutoCAD drafting, DXF sheet cutting, BOM and verified DWG/PDF plotting. Windows 完整版 2019 实测，2025 需验证。
 metadata:
-  version: "2.1.0"
+  version: "2.1.1"
 ---
 
 # AutoCAD 机械出图

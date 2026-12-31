@@ -87,3 +87,8 @@ Run the command below on the shipped teaching plate. Expect eight dimensions. On
 ~~~powershell
 & $py -B scripts/dim_association.py examples/LP-21-01.dxf --intent examples/LP-21-intent.json -o lp-audit.json
 ~~~
+
+
+## v2.1.1
+
+Compare the [scorecard](scorecard.xlsx) with the [measured scope](validation.en.md). The C06-160 approval covers the A2 teaching layout only. The [two decisions](evidence/operator-trial.json) apply to separate test requests. Use the joint launcher to start a new human review trial. A close or timeout grants no consent.
